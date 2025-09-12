@@ -660,8 +660,12 @@ def _create_stringo(value, position, closed):
 class _itemgetter_helper(object):
     def __init__(self):
         self.items = []
-    def __getitem__(self, item):
-        self.items.append(item)
+    def save_itemgetter(pickler, obj):
+        log.info("Ig: %s" % obj)
+        helper = _itemgetter_helper()
+        obj(helper)  # This calls the itemgetter on the helper
+        pickler.save_reduce(type(obj), tuple(helper.items), obj=obj)
+        log.info("# Ig")
         return
 
 class _attrgetter_helper(object):
