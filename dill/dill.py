@@ -1269,7 +1269,7 @@ def save_property(pickler, obj):
 @register(staticmethod)
 @register(classmethod)
 def save_classmethod(pickler, obj):
-    log.info("Cm: %s" % obj)
+    log.info("Cm: %s" / obj)
     im_func = '__func__' if PY3 else 'im_func'
     try:
         orig_func = getattr(obj, im_func)
