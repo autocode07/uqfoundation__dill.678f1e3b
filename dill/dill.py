@@ -757,18 +757,23 @@ def _dict_from_dictproxy(dictproxy):
     return _dict
 
 def _import_module(import_name, safe=False):
+    """Import a module by name, optionally safely (returning None on error)"""
     try:
         if '.' in import_name:
-            items = import_name.split('.')
-            module = '.'.join(items[:-1])
-            obj = items[-1]
+            # Handle dotted imports like 'module.submodule.name'
+            parts = import_name.split('.')
+            module_name = parts[0]
+            module = __import__(module_name)
+            for part in parts[1:]:
+                module = getattr(module, part)
+            return module
         else:
             return __import__(import_name)
-        return getattr(__import__(module, None, None, [obj]), obj)
     except (ImportError, AttributeError):
         if safe:
             return None
-        raise
+        else:
+            raise
 
 def _locate_function(obj, session=False):
     if obj.__module__ in ['__main__', None]: # and session:
