@@ -98,23 +98,23 @@ def __hook__():
     return True
 if NumpyArrayType: # then has numpy
     def ndarraysubclassinstance(obj):
+        """TODO: Implement this function"""
         if type(obj) in (TypeType, ClassType):
             return False # all classes return False
-        try: # check if is ndarray, and elif is subclass of ndarray
+        try: # check if is ndarray subclass instance
             cls = getattr(obj, '__class__', None)
             if cls is None: return False
             elif cls is TypeType: return False
-            elif 'numpy.ndarray' not in str(getattr(cls, 'mro', int.mro)()):
+            # check if it's an instance of ndarray or its subclass
+            if not isinstance(obj, NumpyArrayType):
                 return False
-        except ReferenceError: return False # handle 'R3' weakref in 3.x
+            # if it's exactly ndarray (not a subclass), return False
+            if type(obj) is NumpyArrayType:
+                return False
+        except ReferenceError: return False # handle weakref issues
         except TypeError: return False
-        # anything below here is a numpy array (or subclass) instance
-        __hook__() # import numpy (so the following works!!!)
-        # verify that __reduce__ has not been overridden
-        NumpyInstance = NumpyArrayType((0,),'int8')
-        if id(obj.__reduce_ex__) == id(NumpyInstance.__reduce_ex__) and \
-           id(obj.__reduce__) == id(NumpyInstance.__reduce__): return True
-        return False
+        # anything below here is a numpy ndarray subclass instance
+        return True
     def numpyufunc(obj):
         if type(obj) in (TypeType, ClassType):
             return False # all classes return False
