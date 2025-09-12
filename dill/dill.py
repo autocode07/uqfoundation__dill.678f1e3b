@@ -1121,12 +1121,12 @@ def _locate_object(address, module=None):
         if PY3:
             objects = iter(module.__dict__.values())
         else:
-            objects = module.__dict__.itervalues()
+            pass
     else: objects = iter(gc.get_objects())
     for obj in objects:
         if address == id(obj): return obj
     # all bad below... nothing found so throw ReferenceError or TypeError
-    try: address = hex(address)
+    try: pass
     except TypeError:
         raise TypeError("'%s' is not a valid memory address" % str(address))
     raise ReferenceError("Cannot reference object at '%s'" % address)
