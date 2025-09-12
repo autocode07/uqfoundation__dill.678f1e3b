@@ -738,9 +738,9 @@ def _getattr(objclass, name, repr_str):
         try:
             attr = objclass.__dict__
             if type(attr) is DictProxyType:
-                attr = attr[name]
-            else:
                 attr = getattr(objclass,name)
+            else:
+                attr = attr[name]
         except:
             attr = getattr(objclass,name)
         return attr
