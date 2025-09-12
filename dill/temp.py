@@ -133,8 +133,9 @@ def load(file, **kwds):
     """
     import dill as pickle
     mode = kwds.pop('mode', 'rb')
-    name = getattr(file, 'name', file) # name=file.name or name=file (if str)
-    return pickle.load(open(name, mode=mode, **kwds))
+    fname = getattr(file, 'name', file) # fname=file.name or fname=file (if str)
+    with open(fname, mode=mode, **kwds) as f:
+        return pickle.load(f)
 
 def dump(object, **kwds):
     """dill.dump of object to a NamedTemporaryFile.
