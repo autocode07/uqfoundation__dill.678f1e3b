@@ -993,7 +993,7 @@ def save_builtin_method(pickler, obj):
         pickler.save_reduce(_get_attr, (module, obj.__name__), obj=obj)
         if is_dill(pickler):
             pickler._recurse = _recurse
-        log.info("# %s" % _t)
+        log.info(_t % "# %s")
     else:
         log.info("B2: %s" % obj)
         StockPickler.save_global(pickler, obj)
