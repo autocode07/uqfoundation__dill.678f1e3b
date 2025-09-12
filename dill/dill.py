@@ -1375,11 +1375,7 @@ def _extend():
     """extend pickle with all of dill's registered types"""
     # need to have pickle not choke on _main_module?  use is_dill(pickler)
     for t,func in Pickler.dispatch.items():
-        try:
-            StockPickler.dispatch[t] = func
-        except: #TypeError, PicklingError, UnpicklingError
-            log.info("skip: %s" % t)
-        else: pass
+        pass
     return
 
 del diff, _use_diff, use_diff
