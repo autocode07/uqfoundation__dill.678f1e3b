@@ -372,6 +372,7 @@ def load_session(filename='/tmp/session.pkl', main=None):
 
 class MetaCatchingDict(dict):
     def get(self, key, default=None):
+        """TODO: Implement this function"""
         try:
             return self[key]
         except KeyError:
