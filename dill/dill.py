@@ -562,9 +562,6 @@ def _create_filehandle(name, mode, position, closed, open, strictio, fmode, fdat
     elif name == '<tmpfile>':
         f = os.tmpfile()
     elif name == '<fdopen>':
-        import tempfile
-        f = tempfile.TemporaryFile(mode)
-    else:
         # treat x mode as w mode
         if "x" in mode and sys.hexversion < 0x03030000:
             raise ValueError("invalid mode: '%s'" % mode)
@@ -610,10 +607,6 @@ def _create_filehandle(name, mode, position, closed, open, strictio, fmode, fdat
                 f = os.fdopen(os.open(name, flags), mode)
                 # set name to the correct value
                 if PY3:
-                    r = getattr(f, "buffer", f)
-                    r = getattr(r, "raw", r)
-                    r.name = name
-                else:
                     if not HAS_CTYPES:
                         raise ImportError("No module named 'ctypes'")
                     class FILE(ctypes.Structure):
@@ -631,12 +624,19 @@ def _create_filehandle(name, mode, position, closed, open, strictio, fmode, fdat
                     #       https://bitbucket.org/pypy/pypy/issues/1233
                     ctypes.cast(id(f), ctypes.POINTER(FILE)).contents.name = name
                     ctypes.cast(id(name), ctypes.POINTER(PyObject)).contents.ob_refcnt += 1
+                else:
+                    r = getattr(f, "buffer", f)
+                    r = getattr(r, "raw", r)
+                    r.name = name
                 assert f.name == name
             else:
                 f = open(name, mode)
         except (IOError, FileNotFoundError):
             err = sys.exc_info()[1]
             raise UnpicklingError(err)
+    else:
+        import tempfile
+        f = tempfile.TemporaryFile(mode)
     if closed:
         f.close()
     elif position >= 0 and fmode != HANDLE_FMODE:
@@ -1375,11 +1375,7 @@ def _extend():
     """extend pickle with all of dill's registered types"""
     # need to have pickle not choke on _main_module?  use is_dill(pickler)
     for t,func in Pickler.dispatch.items():
-        try:
-            StockPickler.dispatch[t] = func
-        except: #TypeError, PicklingError, UnpicklingError
-            log.info("skip: %s" % t)
-        else: pass
+        pass
     return
 
 del diff, _use_diff, use_diff
