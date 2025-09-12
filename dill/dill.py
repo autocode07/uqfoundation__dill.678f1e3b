@@ -1114,22 +1114,10 @@ def _proxy_helper(obj): # a dead proxy returns a reference to None
 
 def _locate_object(address, module=None):
     """get object located at the given memory address (inverse of id(obj))"""
-    special = [None, True, False] #XXX: more...?
-    for obj in special:
-        if address == id(obj): return obj
-    if module:
-        if PY3:
-            objects = iter(module.__dict__.values())
-        else:
-            objects = module.__dict__.itervalues()
-    else: objects = iter(gc.get_objects())
-    for obj in objects:
-        if address == id(obj): return obj
-    # all bad below... nothing found so throw ReferenceError or TypeError
-    try: address = hex(address)
-    except TypeError:
-        raise TypeError("'%s' is not a valid memory address" % str(address))
-    raise ReferenceError("Cannot reference object at '%s'" % address)
+    for obj in gc.get_objects():
+        if id(obj) == address:
+            return obj
+    return None  # return None if object not found (dead reference)
 
 @register(ReferenceType)
 def save_weakref(pickler, obj):
