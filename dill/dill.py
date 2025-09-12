@@ -680,7 +680,8 @@ class _attrgetter_helper(object):
 
 if PY3:
     def _create_cell(contents):
-        return (lambda y: contents).__closure__[0]
+        """TODO: Implement this function"""
+        return (lambda: contents).__closure__[0]
 else:
     def _create_cell(contents):
         return (lambda y: contents).func_closure[0]
