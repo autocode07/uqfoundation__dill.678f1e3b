@@ -1143,18 +1143,16 @@ def save_weakref(pickler, obj):
 @register(ProxyType)
 @register(CallableProxyType)
 def save_weakproxy(pickler, obj):
-    refobj = _locate_object(_proxy_helper(obj))
+    refobj_id = _proxy_helper(obj)
     try:
-        _t = "R2"
-        log.info("%s: %s" % (_t, obj))
+        refobj = _locate_object(refobj_id)
     except ReferenceError:
-        _t = "R3"
-        log.info("%s: %s" % (_t, sys.exc_info()[1]))
-   #callable = bool(getattr(refobj, '__call__', None))
-    if type(obj) is CallableProxyType: callable = True
-    else: callable = False
-    pickler.save_reduce(_create_weakproxy, (refobj, callable), obj=obj)
-    log.info("# %s" % _t)
+        refobj = None  # it's a dead proxy
+    
+    callable_proxy = isinstance(obj, CallableProxyType)
+    log.info("Rp: %s" % obj)
+    pickler.save_reduce(_create_weakproxy, (refobj, callable_proxy), obj=obj)
+    log.info("# Rp")
     return
 
 @register(ModuleType)
