@@ -261,7 +261,6 @@ def dumps(obj, protocol=None, byref=None, fmode=None, recurse=None):#, strictio=
 
 def load(file):
     """unpickle an object from a file"""
-    pik = Unpickler(file)
     pik._main = _main_module
     obj = pik.load()
     if type(obj).__module__ == getattr(_main_module, '__name__', '__main__'):
