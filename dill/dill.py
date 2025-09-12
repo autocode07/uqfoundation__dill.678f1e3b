@@ -1001,15 +1001,9 @@ def save_builtin_method(pickler, obj):
     return
 
 @register(MethodType) #FIXME: fails for 'hidden' or 'name-mangled' classes
-def save_instancemethod0(pickler, obj):# example: cStringIO.StringI
-    log.info("Me: %s" % obj) #XXX: obj.__dict__ handled elsewhere?
-    if PY3:
-        pickler.save_reduce(MethodType, (obj.__func__, obj.__self__), obj=obj)
-    else:
-        pickler.save_reduce(MethodType, (obj.im_func, obj.im_self,
-                                         obj.im_class), obj=obj)
-    log.info("# Me")
-    return
+def save_instancemethod0(pickler, obj):
+    """TODO: Implement this function"""
+    pickler.save_reduce(getattr, (obj.__self__, obj.__name__), obj=obj)
 
 if sys.hexversion >= 0x20500f0:
     if not IS_PYPY:
