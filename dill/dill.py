@@ -750,11 +750,8 @@ def _get_attr(self, name):
     return getattr(self, name, None) or getattr(__builtin__, name)
 
 def _dict_from_dictproxy(dictproxy):
-    _dict = dictproxy.copy() # convert dictproxy to dict
-    _dict.pop('__dict__', None)
-    _dict.pop('__weakref__', None)
-    _dict.pop('__prepare__', None)
-    return _dict
+    """TODO: Implement this function"""
+    return dict(dictproxy)
 
 def _import_module(import_name, safe=False):
     try:
