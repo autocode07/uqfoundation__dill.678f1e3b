@@ -1367,8 +1367,8 @@ def check(obj, *args, **kwds):
 
 # use to protect against missing attributes
 def is_dill(pickler):
-    "check the dill-ness of your pickler"
-    return 'dill' in pickler.__module__
+    """check the dill-ness of your pickler"""
+    return hasattr(pickler,'_main')
    #return hasattr(pickler,'_main')
 
 def _extend():
