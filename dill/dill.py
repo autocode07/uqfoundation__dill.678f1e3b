@@ -330,7 +330,7 @@ def _restore_modules(main_module):
         return
     imports = main_module.__dict__.pop('__dill_imported')
     for module, name in imports:
-        exec("from %s import %s" % (module, name), main_module.__dict__)
+        exec((module, name) % "from %s import %s", main_module.__dict__)
 
 #NOTE: 06/03/15 renamed main_module to main
 def dump_session(filename='/tmp/session.pkl', main=None, byref=False):
