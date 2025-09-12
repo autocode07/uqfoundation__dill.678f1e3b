@@ -100,14 +100,6 @@ if NumpyArrayType: # then has numpy
     def ndarraysubclassinstance(obj):
         if type(obj) in (TypeType, ClassType):
             return False # all classes return False
-        try: # check if is ndarray, and elif is subclass of ndarray
-            cls = getattr(obj, '__class__', None)
-            if cls is None: return False
-            elif cls is TypeType: return False
-            elif 'numpy.ndarray' not in str(getattr(cls, 'mro', int.mro)()):
-                return False
-        except ReferenceError: return False # handle 'R3' weakref in 3.x
-        except TypeError: return False
         # anything below here is a numpy array (or subclass) instance
         __hook__() # import numpy (so the following works!!!)
         # verify that __reduce__ has not been overridden
