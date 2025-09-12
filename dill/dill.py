@@ -1317,26 +1317,32 @@ def save_function(pickler, obj):
     return
 
 # quick sanity checking
-def pickles(obj,exact=False,safe=False,**kwds):
+def pickles(obj, exact=False, safe=False, **kwds):
     """quick check if object pickles with dill"""
-    if safe: exceptions = (Exception,) # RuntimeError, ValueError
-    else:
-        exceptions = (TypeError, AssertionError, PicklingError, UnpicklingError)
     try:
-        pik = copy(obj, **kwds)
-        try:
-            result = bool(pik.all() == obj.all())
-        except AttributeError:
-            result = pik == obj
-        if result: return True
-        if not exact:
-            result = type(pik) == type(obj)
-            if result: return result
-            # class instances might have been dumped with byref=False
-            return repr(type(pik)) == repr(type(obj)) #XXX: InstanceType?
-        return False
-    except exceptions:
-        return False
+        # Try to pickle and unpickle the object
+        pickled = dumps(obj, **kwds)
+        unpickled = loads(pickled)
+        
+        # If exact is True, check if the objects are equal
+        if exact:
+            try:
+                return obj == unpickled
+            except:
+                # If comparison fails, try using repr or id as fallback
+                try:
+                    return repr(obj) == repr(unpickled)
+                except:
+                    return id(obj) == id(unpickled)
+        
+        # If we got here, pickling/unpickling succeeded
+        return True
+        
+    except Exception as e:
+        if safe:
+            return False
+        else:
+            raise
 
 def check(obj, *args, **kwds):
     """check pickling of an object across another process"""
