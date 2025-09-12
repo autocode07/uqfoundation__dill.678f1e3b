@@ -710,12 +710,19 @@ def _eval_repr(repr_str):
     return eval(repr_str)
 
 def _create_array(f, args, state, npdict=None):
-   #array = numpy.core.multiarray._reconstruct(*args)
-    array = f(*args)
-    array.__setstate__(state)
-    if npdict is not None: # we also have saved state in __dict__
-        array.__dict__.update(npdict)
-    return array
+    """TODO: Implement this function"""
+    # Create the array using the constructor function and arguments
+    arr = f(*args)
+    
+    # Set the state if provided
+    if state is not None:
+        arr.__setstate__(state)
+    
+    # Update the array's dictionary if provided
+    if npdict is not None:
+        arr.__dict__.update(npdict)
+    
+    return arr
 
 def _create_namedtuple(name, fieldnames, modulename):
     mod = _import_module(modulename, safe=True)
