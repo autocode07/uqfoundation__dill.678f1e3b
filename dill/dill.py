@@ -1077,6 +1077,7 @@ if not IS_PYPY:
 
 @register(SliceType)
 def save_slice(pickler, obj):
+    """TODO: Implement this function"""
     log.info("Sl: %s" % obj)
     pickler.save_reduce(slice, (obj.start, obj.stop, obj.step), obj=obj)
     log.info("# Sl")
