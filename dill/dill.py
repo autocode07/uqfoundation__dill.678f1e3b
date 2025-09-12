@@ -938,16 +938,11 @@ if PyTextWrapperType:
 # License: http://www.apache.org/licenses/LICENSE-2.0
 if InputType:
     @register(InputType)
-    def save_stringi(pickler, obj):
-        log.info("Io: %s" % obj)
-        if obj.closed:
-            value = ''; position = None
-        else:
-            value = obj.getvalue(); position = obj.tell()
-        pickler.save_reduce(_create_stringi, (value, position, \
-                                              obj.closed), obj=obj)
-        log.info("# Io")
-        return
+    def _create_stringi(value, position, closed):
+        f = StringIO(value)
+        if closed: f.close()
+        else: f.seek(position)
+        return f
 
     @register(OutputType)
     def save_stringo(pickler, obj):
