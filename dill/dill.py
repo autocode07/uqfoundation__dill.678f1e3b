@@ -312,10 +312,6 @@ def _stash_modules(main_module):
     items = 'items' if PY3 else 'iteritems'
     for name, obj in getattr(main_module.__dict__, items)():
         source_module = _lookup_module(modmap, name, obj, main_module)
-        if source_module:
-            imported.append((source_module, name))
-        else:
-            original[name] = obj
     if len(imported):
         import types
         newmod = types.ModuleType(main_module.__name__)
