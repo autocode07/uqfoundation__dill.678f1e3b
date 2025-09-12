@@ -730,20 +730,7 @@ def _create_namedtuple(name, fieldnames, modulename):
     return t
 
 def _getattr(objclass, name, repr_str):
-    # hack to grab the reference directly
-    try: #XXX: works only for __builtin__ ?
-        attr = repr_str.split("'")[3]
-        return eval(attr+'.__dict__["'+name+'"]')
-    except:
-        try:
-            attr = objclass.__dict__
-            if type(attr) is DictProxyType:
-                attr = attr[name]
-            else:
-                attr = getattr(objclass,name)
-        except:
-            attr = getattr(objclass,name)
-        return attr
+    pass
 
 def _get_attr(self, name):
     # stop recursive pickling
