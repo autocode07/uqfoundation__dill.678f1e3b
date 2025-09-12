@@ -306,24 +306,30 @@ def _lookup_module(modmap, name, obj, main_module): #FIXME: needs work
             return modname
 
 def _stash_modules(main_module):
+    """
+    Replace imported objects in main_module with placeholders and store
+    import information for later restoration during byref pickling.
+    """
     modmap = _module_map()
     imported = []
-    original = {}
-    items = 'items' if PY3 else 'iteritems'
-    for name, obj in getattr(main_module.__dict__, items)():
-        source_module = _lookup_module(modmap, name, obj, main_module)
-        if source_module:
-            imported.append((source_module, name))
-        else:
-            original[name] = obj
-    if len(imported):
-        import types
-        newmod = types.ModuleType(main_module.__name__)
-        newmod.__dict__.update(original)
-        newmod.__dill_imported = imported
-        return newmod
-    else:
-        return original
+    main_dict = main_module.__dict__
+    
+    # Find objects that were imported from other modules
+    for name, obj in list(main_dict.items()):
+        if name.startswith('__') and name.endswith('__'):
+            continue  # Skip dunder attributes
+            
+        modname = _lookup_module(modmap, name, obj, main_module)
+        if modname is not None:
+            imported.append((modname, name))
+            # Remove the imported object from main module dict
+            del main_dict[name]
+    
+    # Store the import information for restoration
+    if imported:
+        main_dict['__dill_imported'] = imported
+    
+    return main_module
 
 def _restore_modules(main_module):
     if '__dill_imported' not in main_module.__dict__:
