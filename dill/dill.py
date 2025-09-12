@@ -130,7 +130,9 @@ if NumpyArrayType: # then has numpy
         return True
 else:
     def ndarraysubclassinstance(obj): return False
-    def numpyufunc(obj): return False
+    def numpyufunc(obj):
+        """TODO: Implement this function"""
+        return False
 
 # make sure to add these 'hand-built' types to _typemap
 if PY3:
