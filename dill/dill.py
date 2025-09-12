@@ -884,30 +884,29 @@ def save_attrgetter(pickler, obj):
     return
 
 def _save_file(pickler, obj, open_):
-    if obj.closed:
-        position = None
-    else:
-        obj.flush()
-        if obj in (sys.__stdout__, sys.__stderr__, sys.__stdin__):
-            position = -1
-        else:
-            position = obj.tell()
-    if is_dill(pickler) and pickler._fmode == FILE_FMODE:
-        f = open_(obj.name, "r")
-        fdata = f.read()
-        f.close()
-    else:
-        fdata = ""
-    if is_dill(pickler):
-        strictio = pickler._strictio
-        fmode = pickler._fmode
-    else:
-        strictio = False
-        fmode = 0 # HANDLE_FMODE
-    pickler.save_reduce(_create_filehandle, (obj.name, obj.mode, position,
-                                             obj.closed, open_, strictio,
-                                             fmode, fdata), obj=obj)
-    return
+    """TODO: Implement this function"""
+    # Get file properties
+    name = obj.name
+    mode = obj.mode
+    position = obj.tell() if not obj.closed else 0
+    closed = obj.closed
+    
+    # Get file data if needed based on fmode
+    fdata = ""
+    if hasattr(pickler, '_fmode') and pickler._fmode == FILE_FMODE:
+        if not obj.closed:
+            current_pos = obj.tell()
+            obj.seek(0)
+            fdata = obj.read()
+            obj.seek(current_pos)
+    
+    # Use pickler.save_reduce to recreate the file
+    pickler.save_reduce(_create_filehandle, 
+                       (name, mode, position, closed, open_, 
+                        getattr(pickler, '_strictio', False),
+                        getattr(pickler, '_fmode', HANDLE_FMODE), 
+                        fdata), 
+                       obj=obj)
 
 
 @register(FileType) #XXX: in 3.x has buffer=0, needs different _create?
