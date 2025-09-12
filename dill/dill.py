@@ -1066,12 +1066,6 @@ if not IS_PYPY:
     def save_dictproxy(pickler, obj):
         log.info("Dp: %s" % obj)
         attr = obj.get('__dict__')
-       #pickler.save_reduce(_create_dictproxy, (attr,'nested'), obj=obj)
-        if type(attr) == GetSetDescriptorType and attr.__name__ == "__dict__" \
-        and getattr(attr.__objclass__, "__dict__", None) == obj:
-            pickler.save_reduce(getattr, (attr.__objclass__,"__dict__"),obj=obj)
-            log.info("# Dp")
-            return
         # all bad below... so throw ReferenceError or TypeError
         raise ReferenceError("%s does not reference a class __dict__" % obj)
 
