@@ -622,11 +622,7 @@ def _create_filehandle(name, mode, position, closed, open, strictio, fmode, fdat
                                     ("file_pointer", ctypes.c_voidp),
                                     ("name", ctypes.py_object)]
 
-                    class PyObject(ctypes.Structure):
-                        _fields_ = [
-                            ("ob_refcnt", ctypes.c_int),
-                            ("ob_type", ctypes.py_object)
-                            ]
+                    ctypes.cast(id(name), ctypes.POINTER(PyObject)).contents.ob_refcnt += 1
                     #FIXME: CONTENTS_FMODE fails for pypy due to issue #1233
                     #       https://bitbucket.org/pypy/pypy/issues/1233
                     ctypes.cast(id(f), ctypes.POINTER(FILE)).contents.name = name
